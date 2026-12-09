@@ -1,10 +1,10 @@
 // 由 tools/draw_tuner.py 生成：每张毛毡图在小窗里的位置 [x, y, 宽, 高]（pt）
 export const SPRITES = {
- "card": [
-  0,
-  1,
-  280,
-  429
+ "label": [
+  35,
+  106,
+  211,
+  52
  ],
  "badge": [
   101,
@@ -13,10 +13,10 @@ export const SPRITES = {
   79
  ],
  "arc": [
-  14,
+  12,
   148,
-  252,
-  85
+  256,
+  72
  ],
  "arc-glow": [
   99,

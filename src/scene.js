@@ -1,4 +1,4 @@
-// 场景：所有图形都是 tools/draw_tuner.py 预先“毡”好的 PNG（和 typing-cat 同一套羊毛毡效果）。
+// 场景：没有底板，青蛙直接悬浮在桌面上（和打字小猫一样）。所有图形都是 tools/draw_tuner.py 预先“毡”好的 PNG（和 typing-cat 同一套羊毛毡效果）。
 // 每个会动的部件单独一张图，动画只改 CSS transform / opacity，桌面常驻也几乎不耗电。
 import { SPRITES } from './sprites.js';
 
@@ -30,8 +30,8 @@ function wrap(parent, cls, origin) {
 }
 
 export function buildScene(stage, { labels }) {
-  img(stage, 'card');
   img(stage, 'badge');
+  img(stage, 'label');
 
   // 音名牌：字母 / 升号 / 八度数字，全部预先放好，靠 class 切换
   const badgeText = wrap(stage, 'badge-text');

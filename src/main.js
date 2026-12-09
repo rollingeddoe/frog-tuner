@@ -46,6 +46,34 @@ document.addEventListener('mousedown', (e) => {
 });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 
+// 记住小青蛙待的位置（和打字小猫一样，下次打开还在原地）
+async function restorePosition() {
+  const saved = store.get('pos', null);
+  const T = window.__TAURI__;
+  if (!saved || !T?.dpi) return;
+  try {
+    const monitors = await T.window.availableMonitors();
+    const onScreen = monitors.some(
+      (m) =>
+        saved.x > m.position.x - 120 &&
+        saved.x < m.position.x + m.size.width - 120 &&
+        saved.y > m.position.y - 60 &&
+        saved.y < m.position.y + m.size.height - 160
+    );
+    if (onScreen) await tauriWin.setPosition(new T.dpi.PhysicalPosition(saved.x, saved.y));
+  } catch (_) {}
+}
+if (tauriWin) {
+  restorePosition();
+  let saveTimer = 0;
+  tauriWin
+    .onMoved(({ payload }) => {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => store.set('pos', { x: payload.x, y: payload.y }), 400);
+    })
+    .catch(() => {});
+}
+
 scene.closeBtn.addEventListener('click', () => tauriWin?.close());
 scene.pinBtn.addEventListener('click', async () => {
   pinned = !pinned;
@@ -211,7 +239,7 @@ function render(s, now) {
         sub = `目标 ${st.name} · ${midiToFreq(st.midi, a4).toFixed(1)} Hz`;
       } else {
         main = '拨一下弦，小蛙在听～';
-        sub = `A4 = ${a4} Hz · 点上面的字母可以锁定一根弦`;
+        sub = `A4 = ${a4} Hz · 点字母可以锁定一根弦`;
       }
     } else if (wrongString) {
       main = '这好像不是这根弦哦';

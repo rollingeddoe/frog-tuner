@@ -1,12 +1,15 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "小窗需要的权限：拖动、关闭、切换置顶",
-  "windows": ["main"],
+  "description": "小窗需要的权限：拖动、关闭、切换置顶、恢复上次的位置",
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "core:default",
     "core:window:allow-start-dragging",
     "core:window:allow-close",
-    "core:window:allow-set-always-on-top"
+    "core:window:allow-set-always-on-top",
+    "core:window:allow-set-position"
   ]
 }

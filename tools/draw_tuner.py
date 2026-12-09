@@ -2,10 +2,11 @@
 
 画法和 typing-cat 的 draw_cat.py / draw_frog.py 一样：先用 PIL 画平面形状，
 再用 felt.py（羊毛毡桌面的同一套效果）“毡”一遍：
-  - 大块的毛（身体、头、吉他、底板）走 felt_sprite：纤维纹理 + 毛茸茸的边 + 鼓鼓的光影
+  - 大块的毛（身体、头、吉他、荷叶）走 felt_sprite：纤维纹理 + 毛茸茸的边 + 鼓鼓的光影
   - 小零件（珠子眼睛、毛线嘴、缝线、字母）走 felt_detail：轻一点的毛，保持清楚
 
 输出：src/felt/*.png（2 倍图）和 src/sprites.js（每张图在小窗里的位置，单位 pt）。
+小窗背景是透明的：没有底板，青蛙直接悬浮在桌面上，和打字小猫一样。
 只想重画某几张：python3 tools/draw_tuner.py head eyes mouth-smile
 """
 import json
@@ -292,13 +293,13 @@ def circle_pts(cx, cy, r, n=48):
     return arc_pts(cx, cy, r, r, 0, 360, n)
 
 
-@sprite("card")
-def _card():
+@sprite("label")
+def _label():
+    """状态文字下面垫的一小块毛毡标签（悬浮在桌面上时，文字在任何壁纸上都看得清）。"""
     fur, det = layer(), layer()
-    d = ImageDraw.Draw(fur)
-    d.rounded_rectangle(P(8, 8, 272, 418), radius=44 * SS, fill=OAT)
-    running_stitch(det, rrect_pts(19, 19, 261, 407, 34), OAT_STITCH, width=2.2, dash=5.5, gap=4.2)
-    return {"fur": fur, "det": det, "shadow": True}
+    ImageDraw.Draw(fur).rounded_rectangle(P(38, 109, 242, 153), radius=22 * SS, fill=OAT)
+    running_stitch(det, rrect_pts(42.5, 113.5, 237.5, 148.5, 17.5), OAT_STITCH, width=1.5, dash=4, gap=3.2)
+    return {"fur": fur, "det": det, "det_warp": 0.6, "fuzz": 0.9}
 
 
 @sprite("badge")
@@ -310,6 +311,7 @@ def _badge():
 
 
 ARC_R, ARC_SPAN = 176, 38
+ARC_END = 41                       # 条子比最外面的刻度长一点
 
 
 def arc_pt(deg, r):
@@ -321,7 +323,7 @@ def arc_pt(deg, r):
 def _arc():
     fur, det = layer(), layer()
     d = ImageDraw.Draw(fur)
-    thick_line(d, [arc_pt(t, ARC_R) for t in np.linspace(-ARC_SPAN - 2, ARC_SPAN + 2, 80)], 18, STRIP)
+    thick_line(d, [arc_pt(t, ARC_R) for t in np.linspace(-ARC_END, ARC_END, 90)], 18, STRIP)
     d.line([tuple(P(*arc_pt(t, ARC_R))) for t in np.linspace(-4.6, 4.6, 12)], fill=GOOD, width=12 * SS)
     for c in range(-50, 51, 10):
         if c == 0:
@@ -329,11 +331,7 @@ def _arc():
         t = c / 50 * ARC_SPAN
         stitch(det, [arc_pt(t, ARC_R - 5), arc_pt(t, ARC_R + 5)], STRIP_STITCH, width=1.9, step=3.4)
     stitch(det, [arc_pt(0, ARC_R - 11), arc_pt(0, ARC_R + 11)], (86, 62, 46), width=2.4, step=3.6)
-    lx, ly = arc_pt(-ARC_SPAN - 1, ARC_R - 27)
-    rx, ry = arc_pt(ARC_SPAN + 1, ARC_R - 27)
-    text(det, lx, ly + 5, "低", 13, (150, 118, 92), FONT_CJK)
-    text(det, rx, ry + 5, "高", 13, (150, 118, 92), FONT_CJK)
-    return {"fur": fur, "det": det, "det_warp": 0.7}
+    return {"fur": fur, "det": det, "det_warp": 0.6}
 
 
 @sprite("arc-glow")
