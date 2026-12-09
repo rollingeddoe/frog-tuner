@@ -65,21 +65,21 @@ export function buildScene(stage, { labels }) {
 
   const frogWrap = wrap(stage, 'frog-wrap', [140, 392]);
   img(frogWrap, 'pad');
+  img(frogWrap, 'frog-shadow');
   img(frogWrap, 'body');
-  const armWrap = wrap(frogWrap, 'arm-wrap', [97, 303]);
+  const armWrap = wrap(frogWrap, 'arm-wrap', [98, 303]);
   img(armWrap, 'arm');
 
-  const headTilt = wrap(frogWrap, 'head-tilt', [140, 292]);
-  const headBob = wrap(headTilt, 'head-bob', [140, 292]);
+  const headTilt = wrap(frogWrap, 'head-tilt', [140, 290]);
+  const headBob = wrap(headTilt, 'head-bob', [140, 290]);
   img(headBob, 'head');
   const pupilWrap = wrap(headBob, 'pupil-wrap');
   img(pupilWrap, 'eyes', 'eyes-open');
   img(headBob, 'eyes-closed', 'eyes-closed');
   img(headBob, 'eyes-happy', 'intune-only');
-  img(headBob, 'brows', 'worried-only');
   img(headBob, 'mouth-smile', 'mouth-smile');
   img(headBob, 'mouth-happy', 'intune-only');
-  img(headBob, 'mouth-wavy', 'flat-only');
+  img(headBob, 'mouth-frown', 'flat-only');
   img(headBob, 'mouth-o', 'sharp-only');
   img(headBob, 'blush-glow', 'intune-only');
   img(headBob, 'sweat', 'sweat');

@@ -12,7 +12,7 @@ import draw_tuner as T  # noqa: E402
 
 ICON_PT = 256
 K = 1.15                      # 青蛙放大倍数
-FROG_TOP = 196                # 场景里眼睛鼓包的顶部 y
+FROG_TOP = 202                # 场景里眼睛鼓包顶部往上一点
 SS = T.SS
 
 

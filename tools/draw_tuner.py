@@ -360,35 +360,54 @@ sprite("pick")(lambda: _pick(PICK))
 sprite("pick-good")(lambda: _pick(PICK_GOOD))
 
 
+# ---------- 小青蛙：蹲坐在荷叶上的胖青蛙（身体比头宽，两条后腿折起来） ----------
+HEAD = (140, 257, 55, 35)                 # 头：中心 x、y，半宽、半高
+BUMPS = ((115, 226), (165, 226))          # 眼睛鼓包
+BUMP_R = (19.5, 18.5)
+EYES = (115, 165)
+EYE_Y = 227
+BODY = (140, 330, 62, 47)
+HAUNCHES = ((88, 352), (192, 352))        # 折起来的大腿
+FEET = (75, 205)
+
+
 @sprite("pad")
 def _pad():
     fur, det = layer(), layer()
-    # 从 75° 顺时针绕到 415°（= 55°），留出右下角的缺口
-    notch = [(158, 388)] + arc_pts(140, 384, 108, 18, 75, 415, 100)
-    poly(ImageDraw.Draw(fur), notch, PAD)
-    for a, b in (((150, 387), (52, 381)), ((150, 388), (88, 398)), ((160, 386), (236, 379))):
-        running_stitch(det, [a, b], PAD_VEIN, width=1.7, dash=4, gap=3.6)
+    # 荷叶：从 75° 顺时针绕到 415°（= 55°），右下角留一个缺口
+    poly(ImageDraw.Draw(fur), [(160, 390)] + arc_pts(140, 386, 112, 19, 75, 415, 100), PAD)
+    for a in (160, 198, 236, 274, 312, 350, 22):
+        x, y = arc_pts(140, 386, 101, 15.5, a, a, 1)[0]
+        running_stitch(det, [(158, 389), (x, y)], PAD_VEIN, width=1.6, dash=4, gap=3.4)
     for a in range(0, 360, 72):
         r = math.radians(a - 90)
-        wool_ball(det, 54 + 5.8 * math.cos(r), 379 + 5.8 * math.sin(r), 5.2, 5.2, FLOWER)
-    wool_ball(det, 54, 379, 3.4, 3.4, FLOWER_MID)
+        wool_ball(det, 42 + 5.6 * math.cos(r), 385 + 5.6 * math.sin(r), 5, 5, FLOWER)
+    wool_ball(det, 42, 385, 3.3, 3.3, FLOWER_MID)
     return {"fur": fur, "det": det}
+
+
+@sprite("frog-shadow")
+def _frog_shadow():
+    g = layer()
+    ell(ImageDraw.Draw(g), 140, 384, 86, 9, (20, 60, 36, 160))
+    return {"soft": g, "blur": 3}
 
 
 @sprite("body")
 def _body():
     fur, det, fine = layer(), layer(), layer()
     d = ImageDraw.Draw(fur)
-    # 身体 + 奶油色肚皮 + 斑点
-    ell(d, 140, 332, 60, 50, GREEN)
-    ell(d, 140, 342, 40, 34, BELLY)
-    for x, y, r in ((96, 316, 4.2), (186, 322, 3.6), (180, 350, 3), (102, 352, 3.2)):
+    # 圆滚滚的身体 + 奶油色肚皮
+    ell(d, *BODY, GREEN)
+    ell(d, 140, 338, 42, 35, BELLY)
+    # 两条折起来的后腿：圆圆的大腿，脚丫朝前踩在荷叶上
+    for (hx, hy), fx in zip(HAUNCHES, FEET):
+        ell(d, hx, hy, 29, 25, GREEN)
+        ell(d, fx, 381, 19, 7.5, GREEN)
+        for dx in (-10, -3.5, 3.5, 10):
+            ell(d, fx + dx, 386, 3.6, 3.3, GREEN_TIP)
+    for x, y, r in ((76, 343, 3.8), (95, 364, 2.8), (204, 343, 3.8), (185, 364, 2.8)):
         ell(d, x, y, r, r * 0.85, GREEN_DARK)
-    # 两只脚丫
-    for fx in (95, 185):
-        ell(d, fx, 378, 21, 9.5, GREEN)
-        for dx in (-11, -4, 4, 11):
-            ell(d, fx + dx, 383, 4.3, 3.9, GREEN_TIP)
     # 吉他（局部坐标：琴身中心在原点，琴颈朝右）
     poly(d, guitar_local(circle_pts(0, 0, 30)), GUITAR)
     poly(d, guitar_local(circle_pts(36, 0, 22.5)), GUITAR)
@@ -400,7 +419,7 @@ def _body():
     ell(ImageDraw.Draw(sh), 204, 307, 11, 8, (30, 50, 20, 140))
     fur.alpha_composite(sh.filter(ImageFilter.GaussianBlur(2 * SS)))
     d = ImageDraw.Draw(fur)
-    thick_line(d, [(178, 299), (200, 302)], 13, GREEN)
+    thick_line(d, [(182, 300), (200, 302)], 13, GREEN)
     ell(d, 203, 302, 10, 9, GREEN)
     for x, y in ((197, 309.5), (203.5, 311), (210, 308.5)):
         ell(d, x, y, 3.8, 3.6, GREEN_TIP)
@@ -427,40 +446,34 @@ def _arm():
     ell(ImageDraw.Draw(sh), 125, 341, 13, 7, (40, 30, 20, 130))
     fur.alpha_composite(sh.filter(ImageFilter.GaussianBlur(2 * SS)))
     d = ImageDraw.Draw(fur)
-    thick_line(d, bezier((97, 303), (104, 326), (120, 334)), 13, GREEN)
+    thick_line(d, bezier((98, 303), (104, 326), (120, 334)), 13, GREEN)
     ell(d, 124, 336, 11, 8.5, GREEN)
     for dx in (-8, -2.5, 3, 8.5):
         ell(d, 124 + dx, 341.5, 3.7, 3.4, GREEN_TIP)
     return {"fur": fur}
 
 
-EYES = (110, 170)
-EYE_Y = 219
-
-
 @sprite("head")
 def _head():
-    fur, det = layer(), layer()
+    fur = layer()
     d = ImageDraw.Draw(fur)
-    ell(d, 110, 220, 21, 20, GREEN)
-    ell(d, 170, 220, 21, 20, GREEN)
-    ell(d, 140, 254, 64, 40, GREEN)
-    for x, y, r in ((140, 228, 5), (126, 238, 3), (156, 236, 3.6), (92, 258, 3.2), (190, 256, 3.8),
-                    (110, 206, 2.6), (174, 208, 2.4)):
-        ell(d, x, y, r, r * 0.85, GREEN_DARK)
-    ell(d, 100, 266, 9, 5.5, BLUSH)
-    ell(d, 180, 266, 9, 5.5, BLUSH)
-    wool_ball(det, 135, 252, 1.8, 1.5, MOUTH)
-    wool_ball(det, 145, 252, 1.8, 1.5, MOUTH)
-    return {"fur": fur, "det": det}
+    for bx, by in BUMPS:
+        ell(d, bx, by, *BUMP_R, GREEN)
+    hx, hy, rx, ry = HEAD
+    ell(d, hx, hy, rx, ry, GREEN)
+    # 腮红挨着嘴巴，五官往中间收
+    ell(d, 109, 263, 8.5, 5.2, BLUSH)
+    ell(d, 171, 263, 8.5, 5.2, BLUSH)
+    return {"fur": fur}
 
 
 @sprite("eyes")
 def _eyes():
     det = layer()
     for cx in EYES:
-        wool_ball(det, cx, EYE_Y, 10, 10.5, BEAD)
-        wool_ball(det, cx - 3.2, EYE_Y - 3.4, 3.2, 3.2, (250, 250, 248))
+        wool_ball(det, cx, EYE_Y, 9.5, 10.2, BEAD)
+        wool_ball(det, cx - 3.2, EYE_Y - 3.8, 3.1, 3.1, (252, 252, 250))
+        wool_ball(det, cx + 3.4, EYE_Y + 4.2, 1.3, 1.3, (236, 236, 236))
     return {"det": det}
 
 
@@ -468,7 +481,7 @@ def _eyes():
 def _eyes_closed():
     det = layer()
     for cx in EYES:
-        stitch(det, arc_pts(cx, EYE_Y, 9, 6, 15, 165), BEAD, width=2.8)
+        stitch(det, arc_pts(cx, EYE_Y - 1, 8.5, 5.5, 15, 165), BEAD, width=2.6)
     return {"det": det}
 
 
@@ -476,51 +489,41 @@ def _eyes_closed():
 def _eyes_happy():
     det = layer()
     for cx in EYES:
-        stitch(det, arc_pts(cx, EYE_Y + 6, 9, 8, 200, 340), BEAD, width=3.0)
-    return {"det": det}
-
-
-@sprite("brows")
-def _brows():
-    det = layer()
-    stitch(det, [(99, 205.5), (108, 201.5), (118, 199.5)], (66, 56, 58), width=2.4)
-    stitch(det, [(162, 199.5), (172, 201.5), (181, 205.5)], (66, 56, 58), width=2.4)
+        stitch(det, arc_pts(cx, EYE_Y + 5, 8.5, 7.5, 200, 340), BEAD, width=2.8)
     return {"det": det}
 
 
 @sprite("mouth-smile")
 def _mouth_smile():
     det = layer()
-    stitch(det, arc_pts(140, 258, 24, 14, 25, 155), MOUTH, width=3.2, step=2.7)
+    stitch(det, arc_pts(140, 258, 9, 6.5, 20, 160), MOUTH, width=2.6, step=2.2)
     return {"det": det}
 
 
 @sprite("mouth-happy")
 def _mouth_happy():
     det = layer()
-    d = ImageDraw.Draw(det)
-    poly(d, arc_pts(140, 262, 17, 15, 0, 180, 40), MOUTH_IN)
+    poly(ImageDraw.Draw(det), arc_pts(140, 259, 10, 10, 0, 180, 40), MOUTH_IN)
     mask = layer()
-    poly(ImageDraw.Draw(mask), arc_pts(140, 262, 16, 14, 0, 180, 40), (255, 255, 255, 255))
+    poly(ImageDraw.Draw(mask), arc_pts(140, 259, 9.2, 9.2, 0, 180, 40), (255, 255, 255, 255))
     tongue = layer()
-    ell(ImageDraw.Draw(tongue), 140, 273, 8.5, 5, TONGUE)
+    ell(ImageDraw.Draw(tongue), 140, 267.5, 6, 3.6, TONGUE)
     tongue.putalpha(Image.fromarray(np.minimum(np.asarray(tongue.getchannel("A")), np.asarray(mask.getchannel("A")))))
     det.alpha_composite(tongue)
     return {"det": det}
 
 
-@sprite("mouth-wavy")
-def _mouth_wavy():
+@sprite("mouth-frown")
+def _mouth_frown():
     det = layer()
-    xs = np.linspace(124, 156, 40)
-    stitch(det, list(zip(xs, 268 + 3.2 * np.sin((xs - 124) / 32 * 3 * math.pi))), MOUTH, width=2.8, step=2.2)
+    stitch(det, arc_pts(140, 267, 7.5, 5, 200, 340), MOUTH, width=2.6, step=2.2)
     return {"det": det}
 
 
 @sprite("mouth-o")
 def _mouth_o():
     det = layer()
-    wool_ball(det, 140, 268, 5.6, 6.6, MOUTH_IN)
+    wool_ball(det, 140, 263, 3.9, 4.7, MOUTH_IN)
     return {"det": det}
 
 
@@ -528,18 +531,18 @@ def _mouth_o():
 def _blush_glow():
     g = layer()
     d = ImageDraw.Draw(g)
-    ell(d, 100, 267, 12, 8, BLUSH + (200,))
-    ell(d, 180, 267, 12, 8, BLUSH + (200,))
+    ell(d, 109, 264, 11, 7, BLUSH + (200,))
+    ell(d, 171, 264, 11, 7, BLUSH + (200,))
     return {"soft": g, "blur": 3.5}
 
 
 @sprite("sweat")
 def _sweat():
     det = layer()
-    drop = cubic((205, 212), (201, 219), (199, 223), (199, 226.5)) + cubic((199, 226.5), (199, 230.5), (202, 233.5), (205, 233.5)) \
-        + cubic((205, 233.5), (208, 233.5), (211, 230.5), (211, 226.5)) + cubic((211, 226.5), (211, 223), (209, 219), (205, 212))
+    drop = cubic((195, 210), (191, 217), (189, 221), (189, 224.5)) + cubic((189, 224.5), (189, 228.5), (192, 231.5), (195, 231.5)) \
+        + cubic((195, 231.5), (198, 231.5), (201, 228.5), (201, 224.5)) + cubic((201, 224.5), (201, 221), (199, 217), (195, 210))
     poly(ImageDraw.Draw(det), drop, DROP)
-    wool_ball(det, 203, 226, 1.5, 2.4, (255, 255, 255))
+    wool_ball(det, 193, 224, 1.5, 2.4, (255, 255, 255))
     return {"det": det}
 
 
