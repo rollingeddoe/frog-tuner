@@ -1,0 +1,15 @@
+{
+  "name": "frog-tuner",
+  "private": true,
+  "version": "0.1.0",
+  "description": "毛毡小青蛙吉他调音器（Tauri 桌面小窗）",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "tauri": "tauri",
+    "preview": "python3 -m http.server 5173 --directory src"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

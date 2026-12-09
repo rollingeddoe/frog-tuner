@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>呱呱调音器</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app" class="mood-idle">
+      <div id="stage"></div>
+      <div id="status">
+        <div id="status-main">拨一下弦，小蛙在听～</div>
+        <div id="status-sub">A4 = 440 Hz</div>
+      </div>
+      <div id="start" hidden data-ui>
+        <button id="start-btn" data-ui>开始调音</button>
+        <div id="start-note"></div>
+        <button id="demo-btn" class="secondary" data-ui>先看看演示</button>
+      </div>
+    </div>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
